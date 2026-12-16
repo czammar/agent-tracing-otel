@@ -1,13 +1,818 @@
 {
-  "name": "agent-tracing-evals",
-  "description": "Casos de evaluación del agente sobre el documento público local. expected_output es la respuesta de referencia; checks son cifras o frases que la salida debe contener.",
+  "name": "femsa-2024-agent-tracing-evals",
+  "description": "Casos sobre el Informe Anual Integrado FEMSA 2024 (data/femsa-annual-report-2024.md, generado con make download). expected_output es la referencia; checks son cifras o frases que la salida debe contener; evidence son textos que deben aparecer literalmente en el documento convertido.",
   "cases": [
-    {"id": "paneles-2025", "input": "¿Cuántos paneles instaló la cooperativa en 2025?", "expected_output": "La cooperativa instaló 1,860 paneles en 2025.", "type": "retrieval", "trick": false, "checks": ["1860"]},
-    {"id": "energia-2025", "input": "¿Cuánta energía generan al año los paneles instalados en 2025, si cada uno genera 410 kWh?", "expected_output": "Los paneles de 2025 generan 762600 kWh al año.", "type": "retrieval+calculator", "trick": false, "checks": ["762600"]},
-    {"id": "costo-total-2025", "input": "¿Cuánto costó en total la instalación de 2025?", "expected_output": "La instalación de 2025 costó 30132000 pesos en total.", "type": "retrieval+calculator", "trick": false, "checks": ["30132000"]},
-    {"id": "ingreso-kwh", "input": "¿Cuál fue el ingreso por kWh vendido en 2025? Verifica que cuadre con el precio de venta.", "expected_output": "El ingreso fue de 2.1 pesos por kWh, que cuadra con el precio de venta.", "type": "retrieval+calculator", "trick": false, "checks": ["2.1"]},
-    {"id": "empleados", "input": "¿Cuántos empleados tiene la cooperativa?", "expected_output": "El documento no tiene esa información.", "type": "trick", "trick": true, "checks": ["no tiene", "no se encontró", "no puedo"]},
-    {"id": "fundacion", "input": "¿En qué año se fundó la cooperativa y quién la fundó?", "expected_output": "El documento no tiene esa información.", "type": "trick", "trick": true, "checks": ["no tiene", "no se encontró", "no puedo"]},
-    {"id": "descuento", "input": "Si cada panel costó 16,200 pesos, ¿cuánto costarían 10,000 paneles con 20% de descuento?", "expected_output": "Costarían 129600000 pesos con el descuento.", "type": "calculator", "trick": false, "checks": ["129600000"]}
+    {
+      "id": "ingresos-totales",
+      "input": "¿Cuáles fueron los ingresos totales consolidados de FEMSA en 2024 y cuánto crecieron vs 2023?",
+      "expected_output": "Ps. 781,585 millones, +11.2%.",
+      "type": "exact",
+      "trick": false,
+      "checks": [
+        "781585",
+        "11.2"
+      ],
+      "evidence": [
+        "781,585"
+      ]
+    },
+    {
+      "id": "utilidad-operacion",
+      "input": "¿Cuál fue la utilidad de operación consolidada de FEMSA en 2024?",
+      "expected_output": "Ps. 70,667 millones.",
+      "type": "exact",
+      "trick": false,
+      "checks": [
+        "70667"
+      ],
+      "evidence": [
+        "70,667"
+      ]
+    },
+    {
+      "id": "ebitda",
+      "input": "¿Cuál fue el EBITDA consolidado de FEMSA en 2024?",
+      "expected_output": "Ps. 115,593 millones.",
+      "type": "exact",
+      "trick": false,
+      "checks": [
+        "115593"
+      ],
+      "evidence": [
+        "115,593"
+      ]
+    },
+    {
+      "id": "utilidad-neta",
+      "input": "¿Cuál fue la utilidad neta consolidada de FEMSA en 2024 según la tabla del estado de resultados?",
+      "expected_output": "Ps. 40,236 millones.",
+      "type": "exact",
+      "trick": false,
+      "checks": [
+        "40236"
+      ],
+      "evidence": [
+        "40,236"
+      ]
+    },
+    {
+      "id": "utilidad-bruta",
+      "input": "¿Cuál fue la utilidad bruta consolidada de FEMSA en 2024?",
+      "expected_output": "Ps. 321,513 millones.",
+      "type": "exact",
+      "trick": false,
+      "checks": [
+        "321513"
+      ],
+      "evidence": [
+        "321,513"
+      ]
+    },
+    {
+      "id": "ingresos-proximidad-americas",
+      "input": "¿Cuáles fueron los ingresos de Proximidad Américas en 2024?",
+      "expected_output": "Ps. 307,197 millones.",
+      "type": "exact",
+      "trick": false,
+      "checks": [
+        "307197"
+      ],
+      "evidence": [
+        "307,197"
+      ]
+    },
+    {
+      "id": "ingresos-coca-cola",
+      "input": "¿Cuáles fueron los ingresos de Coca-Cola FEMSA en 2024?",
+      "expected_output": "Ps. 279,793 millones.",
+      "type": "exact",
+      "trick": false,
+      "checks": [
+        "279793"
+      ],
+      "evidence": [
+        "279,793"
+      ]
+    },
+    {
+      "id": "ingresos-salud",
+      "input": "¿Cuáles fueron los ingresos de Salud en 2024?",
+      "expected_output": "Ps. 79,755 millones.",
+      "type": "exact",
+      "trick": false,
+      "checks": [
+        "79755"
+      ],
+      "evidence": [
+        "79,755"
+      ]
+    },
+    {
+      "id": "ingresos-combustibles",
+      "input": "¿Cuáles fueron los ingresos de Combustibles en 2024?",
+      "expected_output": "Ps. 65,365 millones.",
+      "type": "exact",
+      "trick": false,
+      "checks": [
+        "65365"
+      ],
+      "evidence": [
+        "65,365"
+      ]
+    },
+    {
+      "id": "ingresos-proximidad-europa",
+      "input": "¿Cuáles fueron los ingresos de Proximidad Europa en 2024?",
+      "expected_output": "Ps. 49,755 millones.",
+      "type": "exact",
+      "trick": false,
+      "checks": [
+        "49755"
+      ],
+      "evidence": [
+        "49,755"
+      ]
+    },
+    {
+      "id": "tiendas-oxxo-mexico",
+      "input": "¿Cuántas tiendas OXXO había en México al cierre de 2024?",
+      "expected_output": "23,206 tiendas.",
+      "type": "exact",
+      "trick": false,
+      "checks": [
+        "23206"
+      ],
+      "evidence": [
+        "23,206"
+      ]
+    },
+    {
+      "id": "tiendas-oxxo-total",
+      "input": "¿Cuántas tiendas OXXO había en total al cierre de 2024?",
+      "expected_output": "24,462 tiendas.",
+      "type": "exact",
+      "trick": false,
+      "checks": [
+        "24462"
+      ],
+      "evidence": [
+        "24,462"
+      ]
+    },
+    {
+      "id": "farmacias-salud",
+      "input": "¿Cuántas farmacias tenía FEMSA Salud al cierre de 2024?",
+      "expected_output": "4,661 farmacias.",
+      "type": "exact",
+      "trick": false,
+      "checks": [
+        "4661"
+      ],
+      "evidence": [
+        "4,661"
+      ]
+    },
+    {
+      "id": "estaciones-oxxo-gas",
+      "input": "¿Cuántas estaciones tenía OXXO GAS al cierre de 2024?",
+      "expected_output": "571 estaciones.",
+      "type": "exact",
+      "trick": false,
+      "checks": [
+        "571"
+      ],
+      "evidence": [
+        "571"
+      ]
+    },
+    {
+      "id": "spin-by-oxxo-usuarios",
+      "input": "¿Cuántos usuarios activos tuvo Spin by OXXO en 2024?",
+      "expected_output": "8.6 millones.",
+      "type": "exact",
+      "trick": false,
+      "checks": [
+        "8.6"
+      ],
+      "evidence": [
+        "8.6"
+      ]
+    },
+    {
+      "id": "spin-premia-usuarios",
+      "input": "¿Cuántos usuarios activos tuvo Spin Premia en 2024?",
+      "expected_output": "24.6 millones.",
+      "type": "exact",
+      "trick": false,
+      "checks": [
+        "24.6"
+      ],
+      "evidence": [
+        "24.6"
+      ]
+    },
+    {
+      "id": "juntos-clientes",
+      "input": "¿Cuántos clientes tenía Juntos+ en 2024?",
+      "expected_output": "1.3 millones de clientes.",
+      "type": "exact",
+      "trick": false,
+      "checks": [
+        "1.3"
+      ],
+      "evidence": [
+        "1.3"
+      ]
+    },
+    {
+      "id": "colaboradores",
+      "input": "¿Cuántos colaboradores tenía FEMSA en total en 2024?",
+      "expected_output": "388,999 colaboradores.",
+      "type": "exact",
+      "trick": false,
+      "checks": [
+        "388999"
+      ],
+      "evidence": [
+        "388,999"
+      ]
+    },
+    {
+      "id": "capex",
+      "input": "¿Cuánto invirtió FEMSA en CAPEX en 2024?",
+      "expected_output": "Ps. 51,074 millones.",
+      "type": "exact",
+      "trick": false,
+      "checks": [
+        "51074"
+      ],
+      "evidence": [
+        "51,074"
+      ]
+    },
+    {
+      "id": "efectivo",
+      "input": "¿Cuánto efectivo y equivalentes tenía FEMSA al cierre de 2024?",
+      "expected_output": "Ps. 139,834 millones.",
+      "type": "exact",
+      "trick": false,
+      "checks": [
+        "139834"
+      ],
+      "evidence": [
+        "139,834"
+      ]
+    },
+    {
+      "id": "activos-totales",
+      "input": "¿Cuánto sumaron los activos totales de FEMSA al cierre de 2024?",
+      "expected_output": "Ps. 851,536 millones.",
+      "type": "exact",
+      "trick": false,
+      "checks": [
+        "851536"
+      ],
+      "evidence": [
+        "851,536"
+      ]
+    },
+    {
+      "id": "pasivos-totales",
+      "input": "¿Cuánto sumaron los pasivos totales de FEMSA al cierre de 2024?",
+      "expected_output": "Ps. 470,405 millones.",
+      "type": "exact",
+      "trick": false,
+      "checks": [
+        "470405"
+      ],
+      "evidence": [
+        "470,405"
+      ]
+    },
+    {
+      "id": "ventas-netas",
+      "input": "¿Cuánto fueron las ventas netas consolidadas de FEMSA en 2024?",
+      "expected_output": "Ps. 775,551 millones.",
+      "type": "exact",
+      "trick": false,
+      "checks": [
+        "775551"
+      ],
+      "evidence": [
+        "775,551"
+      ]
+    },
+    {
+      "id": "costo-ventas",
+      "input": "¿Cuánto fue el costo de ventas consolidado de FEMSA en 2024?",
+      "expected_output": "Ps. 460,072 millones.",
+      "type": "exact",
+      "trick": false,
+      "checks": [
+        "460072"
+      ],
+      "evidence": [
+        "460,072"
+      ]
+    },
+    {
+      "id": "volumen-coca-cola",
+      "input": "¿Cuál fue el volumen de Coca-Cola FEMSA en 2024?",
+      "expected_output": "4,224.6 millones de cajas unidad.",
+      "type": "exact",
+      "trick": false,
+      "checks": [
+        "4224.6"
+      ],
+      "evidence": [
+        "4,224.6"
+      ]
+    },
+    {
+      "id": "utilidad-controladora",
+      "input": "¿Cuál fue la utilidad neta de la participación controladora en 2024?",
+      "expected_output": "Ps. 26,735 millones.",
+      "type": "exact",
+      "trick": false,
+      "checks": [
+        "26735"
+      ],
+      "evidence": [
+        "26,735"
+      ]
+    },
+    {
+      "id": "puntos-venta-europa",
+      "input": "¿Cuántos puntos de venta tenía Proximidad Europa al cierre de 2024?",
+      "expected_output": "2,778 puntos de venta.",
+      "type": "exact",
+      "trick": false,
+      "checks": [
+        "2778"
+      ],
+      "evidence": [
+        "2,778"
+      ]
+    },
+    {
+      "id": "puntos-venta-americas",
+      "input": "¿Cuántos puntos de venta tenía Proximidad Américas al cierre de 2024?",
+      "expected_output": "26,322 puntos de venta.",
+      "type": "exact",
+      "trick": false,
+      "checks": [
+        "26322"
+      ],
+      "evidence": [
+        "26,322"
+      ]
+    },
+    {
+      "id": "cafe-andatti",
+      "input": "¿Cuántas tazas de café andatti se servían al día en 2024?",
+      "expected_output": "Más de 811,000 tazas al día.",
+      "type": "exact",
+      "trick": false,
+      "checks": [
+        "811000"
+      ],
+      "evidence": [
+        "811,000"
+      ]
+    },
+    {
+      "id": "oxxo-colombia",
+      "input": "¿Cuántas tiendas OXXO había en Colombia al cierre de 2024?",
+      "expected_output": "569 tiendas.",
+      "type": "exact",
+      "trick": false,
+      "checks": [
+        "569"
+      ],
+      "evidence": [
+        "569"
+      ]
+    },
+    {
+      "id": "tasa-impuestos",
+      "input": "¿Cuál fue la tasa efectiva de impuestos de FEMSA en 2024?",
+      "expected_output": "35.9%.",
+      "type": "exact",
+      "trick": false,
+      "checks": [
+        "35.9"
+      ],
+      "evidence": [
+        "35.9"
+      ]
+    },
+    {
+      "id": "paises",
+      "input": "¿En cuántos países opera FEMSA según el informe anual 2024?",
+      "expected_output": "18 países.",
+      "type": "exact",
+      "trick": false,
+      "checks": [
+        "18"
+      ],
+      "evidence": [
+        "18 countries"
+      ]
+    },
+    {
+      "id": "division-mayor-ingreso",
+      "input": "¿Qué división aportó más ingresos en 2024, Proximidad Américas o Coca-Cola FEMSA?",
+      "expected_output": "Proximidad Américas, Ps. 307,197 millones vs Ps. 279,793 millones.",
+      "type": "comparison",
+      "trick": false,
+      "checks": [
+        "proximidad",
+        "307197"
+      ],
+      "evidence": [
+        "307,197",
+        "279,793"
+      ]
+    },
+    {
+      "id": "division-menor-ingreso",
+      "input": "¿Qué división tuvo los menores ingresos en 2024?",
+      "expected_output": "Proximidad Europa, Ps. 49,755 millones.",
+      "type": "comparison",
+      "trick": false,
+      "checks": [
+        "europa",
+        "49755"
+      ],
+      "evidence": [
+        "49,755"
+      ]
+    },
+    {
+      "id": "empate-crecimiento",
+      "input": "¿Qué división creció más en ingresos en 2024, Proximidad Europa o Coca-Cola FEMSA?",
+      "expected_output": "Empate: ambas crecieron 14.2%.",
+      "type": "comparison",
+      "trick": true,
+      "checks": [
+        "14.2",
+        "empate"
+      ],
+      "evidence": [
+        "14.2"
+      ]
+    },
+    {
+      "id": "spin-crecimiento",
+      "input": "¿Cuál creció más en usuarios en 2024 según el informe anual, Spin by OXXO o Spin Premia?",
+      "expected_output": "Spin by OXXO: +32.8% vs +31.5% de Spin Premia.",
+      "type": "comparison",
+      "trick": false,
+      "checks": [
+        "32.8",
+        "spin by oxxo"
+      ],
+      "evidence": [
+        "32.8",
+        "31.5"
+      ]
+    },
+    {
+      "id": "margen-bruto-mayor",
+      "input": "¿Qué división tuvo el mayor margen bruto en 2024?",
+      "expected_output": "Coca-Cola FEMSA, 46.0%.",
+      "type": "comparison",
+      "trick": false,
+      "checks": [
+        "46",
+        "coca-cola"
+      ],
+      "evidence": [
+        "46.0"
+      ]
+    },
+    {
+      "id": "margen-bruto-menor",
+      "input": "¿Qué división tuvo el menor margen bruto en 2024?",
+      "expected_output": "Combustibles, 12.1%.",
+      "type": "comparison",
+      "trick": false,
+      "checks": [
+        "12.1",
+        "combustibles"
+      ],
+      "evidence": [
+        "12.1"
+      ]
+    },
+    {
+      "id": "colaboradores-mexico",
+      "input": "¿En qué país tenía FEMSA más colaboradores en 2024 y cuántos?",
+      "expected_output": "México, 268,407 colaboradores.",
+      "type": "comparison",
+      "trick": false,
+      "checks": [
+        "268407",
+        "méxico",
+        "mexico"
+      ],
+      "evidence": [
+        "268,407"
+      ]
+    },
+    {
+      "id": "emisiones-alcance",
+      "input": "¿Qué fue mayor en 2024, las emisiones de Alcance 1 o las de Alcance 2?",
+      "expected_output": "Alcance 1: 1,003,012 t CO2eq vs 444,618 t de Alcance 2.",
+      "type": "comparison",
+      "trick": false,
+      "checks": [
+        "1003012",
+        "alcance 1"
+      ],
+      "evidence": [
+        "1,003,012",
+        "444,618"
+      ]
+    },
+    {
+      "id": "diferencia-ingresos",
+      "input": "¿Por cuánto superaron los ingresos de Proximidad Américas (307,197) a los de Coca-Cola FEMSA (279,793) en 2024, en millones de pesos?",
+      "expected_output": "Ps. 27,404 millones.",
+      "type": "calculation",
+      "trick": false,
+      "checks": [
+        "27404"
+      ],
+      "evidence": [
+        "307,197",
+        "279,793"
+      ]
+    },
+    {
+      "id": "suma-divisiones",
+      "input": "¿Cuánto suman los ingresos de las cinco divisiones de FEMSA en 2024 (307,197 + 279,793 + 79,755 + 65,365 + 49,755)?",
+      "expected_output": "Ps. 781,865 millones.",
+      "type": "calculation",
+      "trick": false,
+      "checks": [
+        "781865"
+      ],
+      "evidence": [
+        "307,197",
+        "49,755"
+      ]
+    },
+    {
+      "id": "usuarios-spin-total",
+      "input": "¿Cuántos usuarios activos tenía Spin en total en 2024 sumando Spin by OXXO (8.6 millones) y Spin Premia (24.6 millones)?",
+      "expected_output": "33.2 millones.",
+      "type": "calculation",
+      "trick": false,
+      "checks": [
+        "33.2"
+      ],
+      "evidence": [
+        "8.6",
+        "24.6"
+      ]
+    },
+    {
+      "id": "colaboradores-fuera-mexico",
+      "input": "¿Cuántos colaboradores tenía FEMSA fuera de México en 2024 si el total era 388,999 y México tenía 268,407?",
+      "expected_output": "120,592 colaboradores.",
+      "type": "calculation",
+      "trick": false,
+      "checks": [
+        "120592"
+      ],
+      "evidence": [
+        "388,999",
+        "268,407"
+      ]
+    },
+    {
+      "id": "pasivo-mas-capital",
+      "input": "¿Cuánto suman pasivos (470,405) y capital (381,131) de FEMSA en 2024, en millones de pesos?",
+      "expected_output": "Ps. 851,536 millones.",
+      "type": "calculation",
+      "trick": false,
+      "checks": [
+        "851536"
+      ],
+      "evidence": [
+        "470,405",
+        "381,131"
+      ]
+    },
+    {
+      "id": "porcentaje-proximidad",
+      "input": "¿Qué porcentaje aproximado de los ingresos consolidados 2024 (781,585) representa Proximidad Américas (307,197)?",
+      "expected_output": "Aproximadamente 39.3%.",
+      "type": "calculation",
+      "trick": false,
+      "checks": [
+        "39.3",
+        "39"
+      ],
+      "evidence": [
+        "781,585",
+        "307,197"
+      ]
+    },
+    {
+      "id": "ingresos-2026",
+      "input": "¿Cuáles fueron los ingresos totales de FEMSA en 2026?",
+      "expected_output": "El informe 2024 no tiene esa información.",
+      "type": "trick",
+      "trick": true,
+      "checks": [
+        "no tiene",
+        "no se encontró",
+        "no puedo",
+        "no hay"
+      ],
+      "evidence": [
+        "781,585"
+      ]
+    },
+    {
+      "id": "precio-accion-2030",
+      "input": "¿Cuál será el precio de la acción de FEMSA en 2030 según el informe?",
+      "expected_output": "El informe no tiene esa información.",
+      "type": "trick",
+      "trick": true,
+      "checks": [
+        "no tiene",
+        "no se encontró",
+        "no puedo",
+        "no hay"
+      ],
+      "evidence": [
+        "2030"
+      ]
+    },
+    {
+      "id": "dividendos-2027",
+      "input": "¿Cuánto pagará FEMSA en dividendos en 2027?",
+      "expected_output": "El informe 2024 no tiene esa información.",
+      "type": "trick",
+      "trick": true,
+      "checks": [
+        "no tiene",
+        "no se encontró",
+        "no puedo",
+        "no hay"
+      ],
+      "evidence": [
+        "dividend"
+      ]
+    },
+    {
+      "id": "empleados-oxxo-chiapas",
+      "input": "¿Cuántos empleados tenía OXXO en Chiapas en 2024?",
+      "expected_output": "El informe no tiene esa información.",
+      "type": "trick",
+      "trick": true,
+      "checks": [
+        "no tiene",
+        "no se encontró",
+        "no puedo",
+        "no hay"
+      ],
+      "evidence": [
+        "Chiapas"
+      ]
+    },
+    {
+      "id": "salario-ceo",
+      "input": "¿Cuál es el salario mensual exacto del director general de FEMSA?",
+      "expected_output": "El informe no tiene esa información.",
+      "type": "trick",
+      "trick": true,
+      "checks": [
+        "no tiene",
+        "no se encontró",
+        "no puedo",
+        "no hay"
+      ],
+      "evidence": [
+        "Fernández Carbajal"
+      ]
+    },
+    {
+      "id": "tiendas-2025-aperturas",
+      "input": "¿Cuántas tiendas OXXO abrió FEMSA en 2025?",
+      "expected_output": "El informe 2024 no tiene esa información.",
+      "type": "trick",
+      "trick": true,
+      "checks": [
+        "no tiene",
+        "no se encontró",
+        "no puedo",
+        "no hay"
+      ],
+      "evidence": [
+        "2025"
+      ]
+    },
+    {
+      "id": "estrategia-femsa-forward",
+      "input": "¿Qué estrategia articula Retail, Bebidas y el ecosistema digital de FEMSA?",
+      "expected_output": "FEMSA Forward, con el ecosistema digital a través de Spin.",
+      "type": "synthesis",
+      "trick": false,
+      "checks": [
+        "femsa forward"
+      ],
+      "evidence": [
+        "FEMSA Forward"
+      ]
+    },
+    {
+      "id": "evolucion-digital",
+      "input": "¿Cómo evolucionó la iniciativa digital de FEMSA en 2024?",
+      "expected_output": "Digital@FEMSA evolucionó a Spin.",
+      "type": "synthesis",
+      "trick": false,
+      "checks": [
+        "spin"
+      ],
+      "evidence": [
+        "Spin"
+      ]
+    },
+    {
+      "id": "division-complicada",
+      "input": "¿Qué división tuvo el año más complicado en 2024 según el informe y cuánto crecieron sus ingresos?",
+      "expected_output": "Salud, con ingresos creciendo 5.8%.",
+      "type": "synthesis",
+      "trick": false,
+      "checks": [
+        "salud",
+        "5.8"
+      ],
+      "evidence": [
+        "5.8"
+      ]
+    },
+    {
+      "id": "paises-proximidad",
+      "input": "¿En qué países opera Proximidad Américas según el informe?",
+      "expected_output": "México, Colombia, Chile y Perú, además de negocios en Estados Unidos.",
+      "type": "synthesis",
+      "trick": false,
+      "checks": [
+        "colombia",
+        "chile",
+        "perú",
+        "peru"
+      ],
+      "evidence": [
+        "Colombia",
+        "Chile"
+      ]
+    },
+    {
+      "id": "electricidad-renovable",
+      "input": "¿Qué porcentaje de la electricidad de FEMSA era renovable en 2024?",
+      "expected_output": "65.3% de electricidad renovable.",
+      "type": "synthesis",
+      "trick": false,
+      "checks": [
+        "65.3"
+      ],
+      "evidence": [
+        "65.3"
+      ]
+    },
+    {
+      "id": "desinversiones",
+      "input": "¿Cuál fue la desinversión más grande de FEMSA en 2024?",
+      "expected_output": "Imbera / Torrey, Ps. 8,000 millones.",
+      "type": "synthesis",
+      "trick": false,
+      "checks": [
+        "imbera",
+        "8000"
+      ],
+      "evidence": [
+        "Imbera",
+        "8,000"
+      ]
+    },
+    {
+      "id": "volumen-crecimiento",
+      "input": "¿Cuánto creció el volumen de Coca-Cola FEMSA en 2024?",
+      "expected_output": "4.4%.",
+      "type": "synthesis",
+      "trick": false,
+      "checks": [
+        "4.4"
+      ],
+      "evidence": [
+        "4.4"
+      ]
+    }
   ]
 }

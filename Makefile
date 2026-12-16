@@ -1,7 +1,7 @@
 UV := $(shell command -v uv 2> /dev/null)
 PY := .venv/bin/python
 
-.PHONY: all install sync smoke run simulate evals up down mlflow-ui help
+.PHONY: all install sync download verify smoke run simulate evals up down mlflow-ui help
 
 ## Default: install uv if needed and sync dependencies
 all: install sync
@@ -22,6 +22,14 @@ endif
 sync:
 	uv sync
 
+## Download FEMSA 2024 report PDF and convert it to Markdown
+download: sync
+	$(PY) download_document.py
+
+## Verify eval evidence appears in the converted report
+verify: sync
+	$(PY) verify_evals.py
+
 ## Smoke test without API keys
 smoke: sync
 	$(PY) smoke_test.py
@@ -30,9 +38,9 @@ smoke: sync
 run: sync
 	OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318 $(PY) run_experiment.py
 
-## Serve the MLflow UI on http://localhost:5000
-mlflow-ui: sync
-	$(PY) -m mlflow ui --backend-store-uri sqlite:///mlflow.db --port 5000
+## Serve the MLflow UI (PostgreSQL backend) on http://localhost:5000
+mlflow-ui:
+	docker compose up -d mlflow-postgres mlflow
 
 ## Simulated run: fake model, full traces, no API key
 simulate: sync

@@ -22,7 +22,7 @@ import mlflow
 from langchain_core.messages import HumanMessage
 
 from agent import build_graph
-from costs import estimate_cost_usd, usage_from_messages
+from costs import cost_breakdown, indexing_cost_estimate, usage_from_messages
 from otel_setup import setup_tracing, shutdown_tracing
 
 BASE = Path(__file__).parent
@@ -105,6 +105,9 @@ def main() -> None:
         mlflow.log_param("simulated", simulated)
         mlflow.log_param("dataset", dataset["name"])
         for case in dataset["cases"]:
+            from rag import embedding_usage
+
+            embedding_before = embedding_usage()["embedding_tokens"]
             start = time.time()
             with tracer.start_as_current_span("agent run") as span:
                 span.set_attribute("question", case["input"])
@@ -123,7 +126,11 @@ def main() -> None:
             latency = round(time.time() - start, 3)
             input_tokens, output_tokens = usage_from_messages(
                 result["messages"])
-            cost = estimate_cost_usd(input_tokens, output_tokens)
+            embedding_tokens = (embedding_usage()["embedding_tokens"]
+                                - embedding_before)
+            breakdown = cost_breakdown(input_tokens, output_tokens,
+                                       embedding_tokens)
+            cost = breakdown["cost_total_usd"]
             posted = post_langfuse_score(trace_id, "eval_accuracy", score)
             rows.append({
                 "id": case["id"],
@@ -135,6 +142,12 @@ def main() -> None:
                 "score": score,
                 "input_tokens": input_tokens,
                 "output_tokens": output_tokens,
+                "embedding_tokens": embedding_tokens,
+                "total_tokens": breakdown["total_tokens"],
+                "cost_input_usd": breakdown["cost_input_usd"],
+                "cost_output_usd": breakdown["cost_output_usd"],
+                "cost_embedding_usd": breakdown["cost_embedding_usd"],
+                "cost_total_usd": cost,
                 "cost_usd_list_price": cost,
                 "latency_seconds": latency,
                 "trace_id": trace_id,
@@ -148,6 +161,18 @@ def main() -> None:
             "accuracy": sum(r["score"] for r in rows) / len(rows),
             "trick_rejection_rate": (
                 sum(r["score"] for r in tricks) / len(tricks) if tricks else 0),
+            "total_input_tokens": sum(r["input_tokens"] for r in rows),
+            "total_output_tokens": sum(r["output_tokens"] for r in rows),
+            "total_embedding_tokens": sum(
+                r["embedding_tokens"] for r in rows),
+            "total_tokens": sum(r["total_tokens"] for r in rows),
+            "total_cost_input_usd": sum(
+                r["cost_input_usd"] for r in rows),
+            "total_cost_output_usd": sum(
+                r["cost_output_usd"] for r in rows),
+            "total_cost_embedding_usd": sum(
+                r["cost_embedding_usd"] for r in rows),
+            "total_cost_usd": sum(r["cost_total_usd"] for r in rows),
             "total_cost_usd_list_price": sum(
                 r["cost_usd_list_price"] for r in rows),
             "mean_latency_seconds": sum(
@@ -156,8 +181,13 @@ def main() -> None:
         }
         for name, value in metrics.items():
             mlflow.log_metric(name, value)
+        from rag import DOCUMENT_PATH
+
+        indexing = indexing_cost_estimate(
+            len(DOCUMENT_PATH.read_text(encoding="utf-8")))
         payload = {"dataset": dataset["name"], "simulated": simulated,
-                   "metrics": metrics, "results": rows}
+                   "metrics": metrics, "indexing_cost_estimate": indexing,
+                   "results": rows}
         RESULTS_PATH.write_text(
             json.dumps(payload, ensure_ascii=False, indent=2),
             encoding="utf-8")

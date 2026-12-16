@@ -3,11 +3,8 @@
 import ast
 import operator
 import re
-from pathlib import Path
 
 from langchain_core.tools import tool
-
-DOCUMENT_PATH = Path(__file__).parent / "data" / "document.md"
 
 _OPS = {
     ast.Add: operator.add,
@@ -43,6 +40,7 @@ def search_document(query: str) -> str:
     """
     import json
 
+    from costs import EMBEDDING_REFERENCE_MODEL, cost_breakdown, estimate_tokens
     from otel_setup import setup_tracing
     from rag import EMBEDDING_MODEL, retrieve
 
@@ -50,12 +48,20 @@ def search_document(query: str) -> str:
     with tracer.start_as_current_span("retrieval search_document") as span:
         span.set_attribute("rag.embedding_model", EMBEDDING_MODEL)
         span.set_attribute("rag.query", query)
-        hits = retrieve(query, top_k=3)
+        query_tokens = estimate_tokens(query)
+        span.set_attribute("rag.embedding_query_chars", len(query))
+        span.set_attribute("rag.embedding_tokens", query_tokens)
+        span.set_attribute("cost.embedding_reference_model",
+                           EMBEDDING_REFERENCE_MODEL)
+        span.set_attribute(
+            "cost.embedding_usd",
+            cost_breakdown(0, 0, query_tokens)["cost_embedding_usd"])
+        hits = retrieve(query, top_k=5)
         span.set_attribute("rag.top_k", len(hits))
         span.set_attribute("rag.scores", json.dumps([h["score"] for h in hits]))
         span.set_attribute("rag.chunks", json.dumps(
             [h["chunk"] for h in hits], ensure_ascii=False))
-        if not hits or hits[0]["score"] < 0.15:
+        if not hits or hits[0]["score"] < 0.10:
             span.set_attribute("rag.found", False)
             return "No se encontró información sobre eso en el documento."
         span.set_attribute("rag.found", True)

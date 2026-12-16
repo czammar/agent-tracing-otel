@@ -7,3 +7,6 @@ results.json
 traces.jsonl
 results-simulated.json
 evals/results.json
+data/femsa-annual-report-2024.pdf
+data/femsa-annual-report-2024.md
+data/.rag-cache.npz

@@ -1,7 +1,7 @@
 # Langfuse v4 (official composition, trimmed to essentials) + MLflow +
 # OTel Collector. Secrets have local defaults; override via .env.
 # Services: langfuse-web, langfuse-worker, postgres, clickhouse, redis,
-# minio, mlflow, otel-collector.
+# minio, mlflow (PostgreSQL backend), mlflow-postgres, otel-collector.
 x-langfuse-env: &langfuse-env
   NEXTAUTH_URL: http://localhost:3000
   NEXTAUTH_SECRET: ${NEXTAUTH_SECRET:-local-nextauth-secret}
@@ -144,17 +144,40 @@ services:
       timeout: 5s
       retries: 5
 
+  mlflow-postgres:
+    image: docker.io/postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: mlflow
+      POSTGRES_PASSWORD: ${MLFLOW_POSTGRES_PASSWORD:-mlflow}
+      POSTGRES_DB: mlflow
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - mlflow_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mlflow -d mlflow"]
+      interval: 3s
+      timeout: 3s
+      retries: 10
+
   mlflow:
     image: ghcr.io/mlflow/mlflow:v3.6.0
     restart: unless-stopped
+    depends_on:
+      mlflow-postgres: {condition: service_healthy}
+    # PostgreSQL backend store (required for OTel trace ingestion);
+    # artifacts on a local volume. psycopg2 is installed at boot
+    # because the stock MLflow image does not ship a Postgres driver.
     command: >
+      sh -c "pip install --quiet psycopg2-binary &&
       mlflow server --host 0.0.0.0 --port 5000
-      --backend-store-uri sqlite:////mlflow/mlflow.db
-      --default-artifact-root /mlflow/artifacts
+      --backend-store-uri postgresql://mlflow:${MLFLOW_POSTGRES_PASSWORD:-mlflow}@mlflow-postgres:5432/mlflow
+      --default-artifact-root /mlflow/artifacts"
     ports:
       - "5000:5000"
     volumes:
-      - mlflow_data:/mlflow
+      - mlflow_artifacts:/mlflow/artifacts
 
   otel-collector:
     image: otel/opentelemetry-collector-contrib:latest
@@ -175,4 +198,5 @@ volumes:
   langfuse_clickhouse_logs:
   langfuse_redis_data:
   langfuse_minio_data:
-  mlflow_data:
+  mlflow_postgres_data:
+  mlflow_artifacts:

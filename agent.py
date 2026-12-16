@@ -8,7 +8,7 @@ from langgraph.graph import END, StateGraph
 from langgraph.graph.message import add_messages
 from langgraph.prebuilt import ToolNode, tools_condition
 
-from costs import estimate_cost_usd
+from costs import cost_breakdown
 from otel_setup import setup_tracing
 from tools import TOOLS
 
@@ -84,10 +84,18 @@ def build_graph(model=None):
                                usage.get("input_tokens", 0))
             span.set_attribute("gen_ai.usage.output_tokens",
                                usage.get("output_tokens", 0))
-            span.set_attribute(
-                "cost.usd_list_price",
-                estimate_cost_usd(usage.get("input_tokens", 0),
-                                  usage.get("output_tokens", 0)))
+            breakdown = cost_breakdown(usage.get("input_tokens", 0),
+                                       usage.get("output_tokens", 0))
+            span.set_attribute("gen_ai.usage.total_tokens",
+                               breakdown["total_tokens"])
+            span.set_attribute("cost.input_usd",
+                               breakdown["cost_input_usd"])
+            span.set_attribute("cost.output_usd",
+                               breakdown["cost_output_usd"])
+            span.set_attribute("cost.total_usd",
+                               breakdown["cost_total_usd"])
+            span.set_attribute("cost.usd_list_price",
+                               breakdown["cost_total_usd"])
             if getattr(response, "tool_calls", None):
                 span.set_attribute(
                     "gen_ai.tool_calls",

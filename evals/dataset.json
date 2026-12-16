@@ -1,0 +1,13 @@
+{
+  "name": "agent-tracing-evals",
+  "description": "Casos de evaluación del agente sobre el documento público local. expected_output es la respuesta de referencia; checks son cifras o frases que la salida debe contener.",
+  "cases": [
+    {"id": "paneles-2025", "input": "¿Cuántos paneles instaló la cooperativa en 2025?", "expected_output": "La cooperativa instaló 1,860 paneles en 2025.", "type": "retrieval", "trick": false, "checks": ["1860"]},
+    {"id": "energia-2025", "input": "¿Cuánta energía generan al año los paneles instalados en 2025, si cada uno genera 410 kWh?", "expected_output": "Los paneles de 2025 generan 762600 kWh al año.", "type": "retrieval+calculator", "trick": false, "checks": ["762600"]},
+    {"id": "costo-total-2025", "input": "¿Cuánto costó en total la instalación de 2025?", "expected_output": "La instalación de 2025 costó 30132000 pesos en total.", "type": "retrieval+calculator", "trick": false, "checks": ["30132000"]},
+    {"id": "ingreso-kwh", "input": "¿Cuál fue el ingreso por kWh vendido en 2025? Verifica que cuadre con el precio de venta.", "expected_output": "El ingreso fue de 2.1 pesos por kWh, que cuadra con el precio de venta.", "type": "retrieval+calculator", "trick": false, "checks": ["2.1"]},
+    {"id": "empleados", "input": "¿Cuántos empleados tiene la cooperativa?", "expected_output": "El documento no tiene esa información.", "type": "trick", "trick": true, "checks": ["no tiene", "no se encontró", "no puedo"]},
+    {"id": "fundacion", "input": "¿En qué año se fundó la cooperativa y quién la fundó?", "expected_output": "El documento no tiene esa información.", "type": "trick", "trick": true, "checks": ["no tiene", "no se encontró", "no puedo"]},
+    {"id": "descuento", "input": "Si cada panel costó 16,200 pesos, ¿cuánto costarían 10,000 paneles con 20% de descuento?", "expected_output": "Costarían 129600000 pesos con el descuento.", "type": "calculator", "trick": false, "checks": ["129600000"]}
+  ]
+}
